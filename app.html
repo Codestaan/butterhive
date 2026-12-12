@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Butterhive · Playground</title><link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<div class="top"><img src="favicon.svg" alt=""><b>Butterhive</b><a class="btn" href="index.html">← Home</a></div>
+<section class="card tour" id="tourcard"><div class="tn" id="tn"></div><h3 id="tt"></h3><p id="td"></p><div class="dots" id="dots"></div>
+<div class="act"><span id="ts"></span><button id="sk">Skip tour</button><button id="bk">Back</button><button id="nx">Next</button></div></section>
+<button id="rp" hidden style="margin-top:14px">↺ Replay tour</button>
+<div class="bar"><button id="pp">Pause</button><button id="w">+ Client write</button><button id="pt">Partition network</button><button id="ch">Chaos mode: off</button><button id="rs">Reset</button>
+<label>Packet loss <input id="lo" type="range" min="0" max="50" step="5" value="0"> <span id="lov">0%</span></label>
+<label>Speed <input id="sp" type="range" min="0.5" max="3" step="0.5" value="1"></label><span id="st" style="margin-left:auto;color:var(--gold)"></span></div>
+<div class="g"><div class="card"><svg id="c" viewBox="0 0 500 420" role="img" aria-label="Raft cluster"></svg>
+<div class="lg">Blue dots: vote requests · Gold: heartbeats and log entries · Grey: replies. Click a node to crash or revive it.</div><div class="lg" id="mt"></div></div>
+<div><div class="card" id="lg"></div><div class="card" id="ev"></div></div></div>
+<section class="guide"><div class="card"><h3>Term</h3><p>A numbered election round. A higher term always wins.</p></div><div class="card"><h3>Leader</h3><p>The one server that accepts writes and sends heartbeats.</p></div><div class="card"><h3>Quorum</h3><p>A majority (3 of 5). Needed to win elections and to commit.</p></div><div class="card"><h3>Commit</h3><p>An entry is safe once a majority stores it (gold-outlined boxes).</p></div></section>
+<footer>Shortcuts: W write · Space pause<br><br>Butterhive · Developed by <b>Antara</b><br><br>Based on Ongaro &amp; Ousterhout, “In Search of an Understandable Consensus Algorithm”</footer></div>
+<script src="raft.js"></script>
+<script>
+const S=[{t:'Meet your cluster',d:'Five servers (N0 to N4) are voting on who leads. The emerald node with the bright ring is the leader and the rest follow it. Blue dots are vote requests, gold dots are heartbeats.',hl:'#c'},
+{t:'Send data to the leader',d:'Press “+ Client write” (or tap W). A gold dot travels to every follower, and the log boxes become outlined once a majority has them. That is a commit.',k:'write',hl:'#w'},
+{t:'Crash the leader',d:'Click any node in the ring to crash it, ideally the emerald leader. It fades red, and a few seconds later a follower times out and wins a new election in a higher term.',k:'crash',hl:'#c'},
+{t:'Split the network',d:'Press “Partition network”. The 3-node side keeps committing while the 2-node side cannot, because it can never gather a majority. Heal it afterwards and watch the logs reconcile.',k:'part',hl:'#pt'},
+{t:'Turn up the chaos',d:'Switch on Chaos mode and raise Packet loss. Nodes crash and recover at random, yet the safety indicator should stay green.',k:'chaos',hl:'#ch'},
+{t:'Your turn',d:'You are ready. Try crashing two nodes and see why writes still work, then three nodes and see why they stop. Partition in the middle of a write. Push loss to 50%. Reset anytime.'}];
+let i=0;const dn=[],$=q=>document.querySelector(q);
+function tour(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));const s=S[i];
+$('#tn').textContent='Quick tour · step '+(i+1)+' of '+S.length;$('#tt').textContent=s.t;$('#td').textContent=s.d;
+$('#dots').innerHTML=S.map((_,j)=>`<i class="${j===i?'on':j<i?'dn':''}"></i>`).join('');
+if(s.hl)$(s.hl).classList.add('hl');$('#ts').textContent=s.k?(dn[i]?'✓ Nice work!':'Try it now →'):'';
+$('#bk').disabled=i===0;$('#nx').textContent=i===S.length-1?'Start experimenting':'Next';$('#nx').classList.toggle('pri',s.k?!!dn[i]:true)}
+function done(){$('#tourcard').hidden=true;$('#rp').hidden=false;document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+window.tourDid=k=>{if(S[i].k===k&&!dn[i]){dn[i]=true;tour()}};
+$('#nx').onclick=()=>{if(i<S.length-1){i++;tour()}else done()};$('#bk').onclick=()=>{if(i>0){i--;tour()}};$('#sk').onclick=done;
+$('#rp').onclick=()=>{i=0;$('#tourcard').hidden=false;$('#rp').hidden=true;tour()};tour();
+</script></body></html>
