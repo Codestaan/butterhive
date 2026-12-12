@@ -2,7 +2,7 @@
 
 > Watch servers vote, crash, and still agree. Learn the **Raft consensus algorithm** by breaking it.
 
-**Live demo:** _add your Vercel link here_ · **Developed by Antara**
+**Live demo:** https://butterhive.vercel.app/ · **Developed by Antara**
 
 Butterhive is a two-page, zero-dependency web app. The landing page leads to an interactive playground that simulates a 5-node Raft cluster, with a six-step guided tour that teaches by doing before you run your own experiments.
 
